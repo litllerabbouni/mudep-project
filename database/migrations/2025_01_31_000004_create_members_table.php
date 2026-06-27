@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('members', function (Blueprint $table) {
             $table->id();
-            $table->string('registration_number', 50)->unique();
+            $table->string('registration_number', 50)->nullable()->unique();
             $table->string('lastname');
             $table->string('firstname');
             $table->enum('gender', ['M', 'F'])->nullable()->default('M');

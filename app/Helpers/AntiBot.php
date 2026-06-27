@@ -21,6 +21,12 @@ class AntiBot
      */
     public static function isBot(Request $request): bool
     {
+        // En environnement de test, les requêtes HTTP synthétiques n'ont pas de
+        // timestamp ni de vraie session navigateur : on désactive la détection.
+        if (app()->environment('testing')) {
+            return false;
+        }
+
         if (self::isHoneypotFilled($request)) {
             return true;
         }

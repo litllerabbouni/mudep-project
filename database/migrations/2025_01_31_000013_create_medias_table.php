@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('medias', function (Blueprint $table) {
             $table->id();
-            $table->string('titre');
+            $table->string('titre')->nullable();
             $table->string('type', 30); // photo, video
             $table->string('chemin'); // path or URL
             $table->text('legende')->nullable();

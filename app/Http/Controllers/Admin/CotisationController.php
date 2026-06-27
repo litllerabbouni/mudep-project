@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\RejeterCotisationRequest;
+use App\Http\Requests\Admin\StoreCotisationRequest;
+use App\Http\Requests\Admin\UpdateCotisationRequest;
 use App\Models\Cotisation;
 use App\Models\CotisationDetail;
 use App\Models\Member;
@@ -32,13 +35,9 @@ class CotisationController extends Controller
         return view('admin.cotisations.create', compact('members'));
     }
 
-    public function store(Request $request)
+    public function store(StoreCotisationRequest $request)
     {
-        $validated = $request->validate([
-            'member_id' => 'required|exists:members,id',
-            'montant' => 'required|numeric|min:0',
-            'date_paiement' => 'required|date',
-        ]);
+        $validated = $request->validated();
         $member = Member::with('category')->findOrFail($validated['member_id']);
         $validated['annee'] = $member->getProchaineAnneeCotisation();
         $validated['enregistre_par'] = auth()->id();
@@ -78,19 +77,12 @@ class CotisationController extends Controller
         return view('admin.cotisations.edit', compact('cotisation', 'members'));
     }
 
-    public function update(Request $request, Cotisation $cotisation)
+    public function update(UpdateCotisationRequest $request, Cotisation $cotisation)
     {
         if ($cotisation->statut !== 'en_attente') {
             return redirect()->back()->with('error', 'Cotisation déjà validée ou rejetée.');
         }
-        $validated = $request->validate([
-            'member_id' => 'required|exists:members,id',
-            'annee' => 'required|integer|min:2000|max:2100',
-            'montant' => 'required|numeric|min:0',
-            'date_paiement' => 'required|date',
-            'statut' => 'nullable|in:en_attente,valide,rejete',
-            'commentaire_rejet' => 'nullable|string|max:1000',
-        ]);
+        $validated = $request->validated();
         if (! empty($validated['statut']) && in_array($validated['statut'], [Cotisation::STATUT_VALIDE, Cotisation::STATUT_REJETE])) {
             // Règle FIFO : on ne peut traiter (valider / rejeter) qu'une cotisation
             // si toutes les cotisations en attente plus anciennes du même membre ont été traitées.
@@ -198,14 +190,12 @@ class CotisationController extends Controller
     /**
      * Rejeter une cotisation (statut en_attente → rejete).
      */
-    public function rejeter(Request $request, Cotisation $cotisation)
+    public function rejeter(RejeterCotisationRequest $request, Cotisation $cotisation)
     {
         if ($cotisation->statut !== Cotisation::STATUT_EN_ATTENTE) {
             return redirect()->back()->with('error', 'Seules les cotisations en attente peuvent être rejetées.');
         }
-        $validated = $request->validate([
-            'commentaire_rejet' => 'nullable|string|max:1000',
-        ]);
+        $validated = $request->validated();
         $cotisation->update([
             'statut' => Cotisation::STATUT_REJETE,
             'valide_par' => auth()->id(),

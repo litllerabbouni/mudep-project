@@ -65,6 +65,18 @@ class Member extends Model
         'adhesion_validated_at' => 'datetime',
     ];
 
+    protected static function booted(): void
+    {
+        static::created(function (self $member): void {
+            $member->registration_number = sprintf(
+                'MUDEP-%d-%05d',
+                now()->year,
+                $member->id
+            );
+            $member->saveQuietly();
+        });
+    }
+
     public function ville(): BelongsTo
     {
         return $this->belongsTo(Ville::class);

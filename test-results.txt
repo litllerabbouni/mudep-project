@@ -1,0 +1,93 @@
+
+   PASS  Tests\Unit\CotisationModelTest
+  ✓ cotisation annuelle retourne zero sans membre                                                                0.03s  
+  ✓ cotisation annuelle retourne zero si annual fee nul
+  ✓ cotisation annuelle retourne annual fee de la categorie
+  ✓ nombre annees zero si montant insuffisant
+  ✓ nombre annees zero si annual fee nul
+  ✓ une annee si montant exact
+  ✓ deux annees si double montant
+  ✓ reste ignore dans le calcul du nombre annees
+  ✓ annees couvertes vide si montant insuffisant
+  ✓ une seule annee couverte
+  ✓ trois annees consecutives couvertes
+  ✓ annees couvertes depuis annee de depart
+  ✓ reste zero si montant exact
+  ✓ reste correct avec surplus
+  ✓ reste egal au montant si annual fee nul
+  ✓ repartition vide si montant insuffisant
+  ✓ repartition une annee
+  ✓ repartition plusieurs annees
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                                                            0.03s  
+
+   PASS  Tests\Feature\Auth\AuthenticationTest
+  ✓ login screen can be rendered                                                                                 1.88s  
+  ✓ users can authenticate using the login screen                                                                1.33s  
+  ✓ users can not authenticate with invalid password                                                             1.49s  
+  ✓ users can logout                                                                                             1.24s  
+
+   PASS  Tests\Feature\Auth\EmailVerificationTest
+  ✓ email verification screen can be rendered                                                                    1.28s  
+  ✓ email can be verified                                                                                        1.22s  
+  ✓ email is not verified with invalid hash                                                                      1.24s  
+
+   PASS  Tests\Feature\Auth\PasswordConfirmationTest
+  ✓ confirm password screen can be rendered                                                                      1.33s  
+  ✓ password can be confirmed                                                                                    1.25s  
+  ✓ password is not confirmed with invalid password                                                              1.43s  
+
+   PASS  Tests\Feature\Auth\PasswordResetTest
+  ✓ reset password link screen can be rendered                                                                   1.27s  
+  ✓ reset password link can be requested                                                                         1.37s  
+  ✓ reset password screen can be rendered                                                                        1.28s  
+  ✓ password can be reset with valid token                                                                       1.23s  
+
+   PASS  Tests\Feature\Auth\PasswordUpdateTest
+  ✓ password can be updated                                                                                      1.21s  
+  ✓ correct password must be provided to update password                                                         1.23s  
+
+   PASS  Tests\Feature\Auth\RegistrationTest
+  ✓ registration screen can be rendered                                                                          1.23s  
+  ✓ new users can register                                                                                       1.22s  
+
+   PASS  Tests\Feature\CotisationTest
+  ✓ sync details cree les lignes correctes                                                                       1.46s  
+  ✓ sync details remplace les anciens details                                                                    1.27s  
+  ✓ sync details vide si annual fee nul                                                                          1.28s  
+  ✓ premiere cotisation retourne annee en cours par defaut                                                       1.25s  
+  ✓ premiere cotisation utilise contribution start year                                                          1.23s  
+  ✓ cotisation suivante incremente la derniere annee couverte                                                    1.25s  
+  ✓ validation refusee si cotisation plus ancienne en attente                                                    1.50s  
+  ✓ validation autorisee si aucune cotisation plus ancienne                                                      1.34s  
+  ✓ suppression refusee si cotisation plus recente en attente                                                    1.32s  
+
+   FAIL  Tests\Feature\ExampleTest
+  ⨯ the application returns a successful response                                                                0.43s  
+
+   PASS  Tests\Feature\ProfileTest
+  ✓ profile page is displayed                                                                                    1.31s  
+  ✓ profile information can be updated                                                                           1.22s  
+  ✓ email verification status is unchanged when the email address is unchanged                                   1.22s  
+  ✓ user can delete their account                                                                                1.40s  
+  ✓ correct password must be provided to delete account                                                          1.35s  
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ExampleTest > the application returns a successful response                                    
+  Expected response status code [200] but received 500.
+Failed asserting that 500 is identical to 200.
+
+  at tests\Feature\ExampleTest.php:17
+     13▕     public function test_the_application_returns_a_successful_response(): void
+     14▕     {
+     15▕         $response = $this->get('/');
+     16▕ 
+  ➜  17▕         $response->assertStatus(200);
+     18▕     }
+     19▕ }
+     20▕
+
+
+  Tests:    1 failed, 51 passed (96 assertions)
+  Duration: 42.96s
+

@@ -1,0 +1,10 @@
+Avec plaisir ! C'etait un peu acrobatique mais le projet est en ligne.
+
+github.com/litllerabbouni/mudep-project
+
+Pour la suite (quand tu veux) :
+- Corriger la race condition sur registration_number
+- Extraire les Form Requests
+- Ajouter les premiers tests (logique FIFO cotisations)
+
+Dis-moi ce que tu veux attaquer en premier.
