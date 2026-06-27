@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\MemberStatus;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,7 +31,7 @@ class EnsureUserIsMember
             return redirect()->route('home')->with('error', 'Fiche membre introuvable. Contactez l\'administration.');
         }
 
-        if ($member->status !== \App\Models\Member::STATUS_APPROVED) {
+        if ($member->status !== MemberStatus::APPROVED->value) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Votre adhésion n\'est pas encore validée.'], 403);
             }

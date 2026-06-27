@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\MemberStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,9 +13,12 @@ class Member extends Model
 {
     use HasFactory;
 
-    public const STATUS_PENDING = 'pending';
-    public const STATUS_APPROVED = 'approved';
-    public const STATUS_REJECTED = 'rejected';
+    // Conservés pour la compatibilité des controllers et vues Blade existants.
+    // Les méthodes booléennes du modèle utilisent MemberStatus en interne.
+    // Migration complète (cast Eloquent + vues) = PR séparé.
+    public const STATUS_PENDING   = 'pending';
+    public const STATUS_APPROVED  = 'approved';
+    public const STATUS_REJECTED  = 'rejected';
     public const STATUS_SUSPENDED = 'suspended';
 
     public const NATIONAL_ID_TYPES = [
@@ -124,22 +128,22 @@ class Member extends Model
 
     public function isPending(): bool
     {
-        return $this->status === self::STATUS_PENDING;
+        return $this->status === MemberStatus::PENDING->value;
     }
 
     public function isApproved(): bool
     {
-        return $this->status === self::STATUS_APPROVED;
+        return $this->status === MemberStatus::APPROVED->value;
     }
 
     public function isRejected(): bool
     {
-        return $this->status === self::STATUS_REJECTED;
+        return $this->status === MemberStatus::REJECTED->value;
     }
 
     public function isSuspended(): bool
     {
-        return $this->status === self::STATUS_SUSPENDED;
+        return $this->status === MemberStatus::SUSPENDED->value;
     }
 
     public function getFullNameAttribute(): string

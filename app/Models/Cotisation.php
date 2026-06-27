@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CotisationStatut;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,9 +12,11 @@ class Cotisation extends Model
 {
     use HasFactory;
 
+    // Conservés pour la compatibilité des controllers et vues Blade existants.
+    // Les méthodes booléennes du modèle utilisent CotisationStatut en interne.
     public const STATUT_EN_ATTENTE = 'en_attente';
-    public const STATUT_VALIDE = 'valide';
-    public const STATUT_REJETE = 'rejete';
+    public const STATUT_VALIDE     = 'valide';
+    public const STATUT_REJETE     = 'rejete';
 
     protected $fillable = [
         'member_id',
@@ -77,17 +80,17 @@ class Cotisation extends Model
 
     public function isEnAttente(): bool
     {
-        return $this->statut === self::STATUT_EN_ATTENTE;
+        return $this->statut === CotisationStatut::EN_ATTENTE->value;
     }
 
     public function isValide(): bool
     {
-        return $this->statut === self::STATUT_VALIDE;
+        return $this->statut === CotisationStatut::VALIDE->value;
     }
 
     public function isRejete(): bool
     {
-        return $this->statut === self::STATUT_REJETE;
+        return $this->statut === CotisationStatut::REJETE->value;
     }
 
     /**

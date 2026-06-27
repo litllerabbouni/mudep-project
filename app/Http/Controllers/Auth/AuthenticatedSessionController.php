@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\MemberStatus;
 use App\Helpers\AntiBot;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
@@ -40,7 +41,7 @@ class AuthenticatedSessionController extends Controller
         if (
             $user->member_id
             && $user->member
-            && $user->member->status === \App\Models\Member::STATUS_APPROVED
+            && $user->member->status === MemberStatus::APPROVED->value
             && ! Gate::forUser($user)->allows('access-admin')
         ) {
             // Compte membre sans rôle d’administration : espace membre par défaut.
