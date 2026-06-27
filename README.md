@@ -61,6 +61,13 @@ In order to ensure that the Laravel community is welcoming to all, please review
 
 If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
+## MUDEP — Rôles et permissions (Spatie)
+
+- Package : [spatie/laravel-permission](https://spatie.be/docs/laravel-permission). Les tables et les rôles/permissions de base sont créées par les migrations (dont le seed des rôles MUDEP).
+- L’accès au préfixe `/admin` est protégé par la gate **`access-admin`** : l’utilisateur doit avoir au moins un des rôles listés dans **`config/mudep.php`** (`admin_panel_roles`). Le rôle `membre` n’y figure pas (espace membre uniquement).
+- Middleware enregistrés dans `app/Http/Kernel.php` : `role`, `permission`, `role_or_permission` (voir [doc Spatie](https://spatie.be/docs/laravel-permission/v6/basic-usage/middleware)).
+- Après modification des rôles/permissions en production : `php artisan permission:cache-reset` si le cache des droits pose problème.
+
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
