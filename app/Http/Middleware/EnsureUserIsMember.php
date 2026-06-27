@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Middleware;
 
 use App\Enums\MemberStatus;
@@ -38,6 +40,4 @@ class EnsureUserIsMember
             return redirect()->route('home')->with('error', 'Votre adhésion n\'est pas encore validée. Vous pourrez accéder à l\'espace membre une fois votre dossier approuvé.');
         }
 
-        return $next($request);
-    }
-}
+        return $ne

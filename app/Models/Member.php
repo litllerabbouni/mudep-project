@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use App\Enums\MemberStatus;
@@ -8,10 +10,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Member extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     // Conservés pour la compatibilité des controllers et vues Blade existants.
     // Les méthodes booléennes du modèle utilisent MemberStatus en interne.
@@ -78,6 +81,21 @@ class Member extends Model
                 $member->id
             );
             $member->saveQuietly();
+        });
+
+        // Cascade soft-delete : supprime logiquement les cotisations du membre.
+        static::deleting(function (self $member): void {
+            $member->cotisations()->delete();
+        });
+
+        // Cascade restore : restaure les cotisations supprimées avec le membre.
+        static::restoring(function (self $member): void {
+            $member->cotisations()->withTrashed()->restore();
+        });
+
+        // Cascade force-delete : supprime définitivement les cotisations avant le membre.
+        static::forceDeleting(function (self $member): void {
+            $member->cotisations()->withTrashed()->forceDelete();
         });
     }
 
@@ -152,36 +170,4 @@ class Member extends Model
     }
 
     /**
-     * URL de la photo (servie via route /fichiers/storage/... sans lien symbolique).
-     */
-    public function getPhotoUrlAttribute(): ?string
-    {
-        return $this->photo ? route('storage.file', ['path' => $this->photo]) : null;
-    }
-
-    /**
-     * Prochaine année à couvrir pour ce membre (première année non encore couverte
-     * par ses cotisations validées). Utilisée lors de l'enregistrement d'un nouveau paiement.
-     */
-    /**
-     * Prochaine année à couvrir pour ce membre (séquentiel, sans doublon).
-     * Toute année déjà présente dans cotisation_details (quel que soit le statut) est considérée.
-     * Premier paiement → année en cours ; sinon → année qui suit la dernière déjà utilisée.
-     */
-    /**
-     * Année de début de cotisation saisie à la création du membre (optionnelle).
-     */
-    public function getContributionStartYear(): ?int
-    {
-        return $this->contribution_start_year !== null ? (int) $this->contribution_start_year : null;
-    }
-
-    public function getProchaineAnneeCotisation(): int
-    {
-        $maxAnnee = CotisationDetail::where('member_id', $this->id)->max('annee');
-        if ($maxAnnee === null) {
-            return $this->getContributionStartYear() ?? (int) date('Y');
-        }
-        return (int) $maxAnnee + 1;
-    }
-}
+     * URL 

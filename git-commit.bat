@@ -1,21 +1,27 @@
 @echo off
 cd /d C:\xampp\htdocs\mudep-project
 git add -A
-git commit -m "refactor: deduplication RapportFinancierController + BackedEnum statuts
+git commit -m "refactor: dette technique complete — enums, soft deletes, strict_types, seeder
 
-- RapportFinancierController : suppression getReportDataForExport() (60 lignes dupliquees)
-  Extraction en buildReportData(Request): array - utilise par index() + download()/downloadPdf()/downloadDoc()
+RapportFinancierController :
+  - buildReportData() remplace la duplication (getReportDataForExport supprimee)
+  - ensureRecetteCategoriesForReport() supprimee : side-effect INSERT sur GET elimine
+    -> Les categories sont inserees via RecetteCategorySeeder (deja dans DatabaseSeeder)
 
-- Enums PHP 8.1 crees :
-  App\Enums\MemberStatus (PENDING, APPROVED, REJECTED, SUSPENDED)
-  App\Enums\CotisationStatut (EN_ATTENTE, VALIDE, REJETE)
+BackedEnum PHP 8.1 :
+  - App\Enums\MemberStatus (PENDING, APPROVED, REJECTED, SUSPENDED)
+  - App\Enums\CotisationStatut (EN_ATTENTE, VALIDE, REJETE) avec label()
+  - Modeles : methodes is*() utilisent les enums ; constantes conservees pour compat Blade
 
-- Models : isPending/isApproved/isValide etc. utilisent les enums en interne
-  Constantes de classe conservees pour compat Blade (migration complete = PR separe)
+Soft deletes :
+  - SoftDeletes sur Member + Cotisation
+  - Migrations 2026_06_27_000002 et 2026_06_27_000003
+  - Cascade dans Member::booted() (deleting/restoring/forceDeleting)
 
-- AuthenticatedSessionController + EnsureUserIsMember : import MemberStatus
-  remplacement du FQCN \App\Models\Member::STATUS_APPROVED par MemberStatus::APPROVED->value
+strict_types=1 sur 12 fichiers (Enums, Models, Controllers, Middleware, Requests)
 
-- RapportFinancierController : import CotisationStatut, match() pour montants"
-git log --oneline -3
+Fix migration 2026_06_27_000001 :
+  - Retire ->unique() du ->change() sur registration_number
+    (l'index unique existait deja, MySQL levait 'Duplicate key name')"
+git log --oneline -5
 pause

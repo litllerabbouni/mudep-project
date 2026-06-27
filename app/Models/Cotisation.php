@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use App\Enums\CotisationStatut;
@@ -7,10 +9,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Cotisation extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     // Conservés pour la compatibilité des controllers et vues Blade existants.
     // Les méthodes booléennes du modèle utilisent CotisationStatut en interne.
@@ -156,15 +159,4 @@ class Cotisation extends Model
     }
 
     /**
-     * Montant restant non réparti (reste de montant / cotisation annuelle).
-     */
-    public function getMontantRestant(): float
-    {
-        $annuelle = $this->getCotisationAnnuelle();
-        if ($annuelle <= 0) {
-            return (float) $this->montant;
-        }
-
-        return (float) ($this->montant - $this->getNombreAnneesCouvertes() * $annuelle);
-    }
-}
+     * Montant restant non réparti (reste de montant / cotisation annue

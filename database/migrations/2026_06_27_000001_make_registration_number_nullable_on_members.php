@@ -16,7 +16,7 @@ return new class extends Migration
         }
 
         Schema::table('members', function (Blueprint $table): void {
-            $table->string('registration_number', 50)->nullable()->unique()->change();
+            $table->string('registration_number', 50)->nullable()->change();
         });
     }
 
