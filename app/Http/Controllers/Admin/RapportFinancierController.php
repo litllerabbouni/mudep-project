@@ -12,8 +12,8 @@ use App\Models\DepenseCategory;
 use App\Models\Donation;
 use App\Models\Penalty;
 use App\Models\Recette;
-use App\Models\Sale;
 use App\Models\RecetteCategory;
+use App\Models\Sale;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -26,6 +26,7 @@ class RapportFinancierController extends Controller
     public function index(Request $request)
     {
         $data = $this->buildReportData($request);
+
         return view('admin.rapport-financier.index', $data);
     }
 
@@ -84,6 +85,7 @@ class RapportFinancierController extends Controller
         $data = $this->buildReportData($request);
         $filename = 'rapport-financier-' . $data['from']->format('Y-m-d') . '-' . $data['to']->format('Y-m-d') . '.pdf';
         $pdf = Pdf::loadView('admin.rapport-financier.pdf', $data);
+
         return $pdf->download($filename);
     }
 
@@ -95,6 +97,7 @@ class RapportFinancierController extends Controller
         $data = $this->buildReportData($request);
         $html = view('admin.rapport-financier.doc', $data)->render();
         $filename = 'rapport-financier-' . $data['from']->format('Y-m-d') . '-' . $data['to']->format('Y-m-d') . '.doc';
+
         return response($html, 200, [
             'Content-Type' => 'application/msword; charset=UTF-8',
             'Content-Disposition' => 'attachment; filename="' . $filename . '"',
@@ -110,11 +113,13 @@ class RapportFinancierController extends Controller
     private function buildReportData(Request $request): array
     {
         $from = $request->filled('from') ? $request->date('from') : now()->startOfYear();
-        $to   = $request->filled('to')   ? $request->date('to')   : now()->endOfYear();
+        $to = $request->filled('to') ? $request->date('to') : now()->endOfYear();
 
         if ($from > $to) {
             $from = $to->copy()->startOfYear();
         }
+
+        $this->ensureRecetteCategoriesForReport();
 
         $recettesByCategory = [];
         foreach (RecetteCategory::orderBy('ordre')->get() as $cat) {
@@ -148,21 +153,41 @@ class RapportFinancierController extends Controller
         }
 
         $cotisationsParFamille = $this->getCotisationsParFamille($from, $to);
-        $totalRecettes         = array_sum(array_column($recettesByCategory, 'montant'));
-        $totalDepenses         = array_sum(array_column($depensesByCategory, 'montant'));
-        $totalCotisations      = array_sum(array_column($cotisationsParFamille, 'montant'));
+        $totalRecettes = array_sum(array_column($recettesByCategory, 'montant'));
+        $totalDepenses = array_sum(array_column($depensesByCategory, 'montant'));
+        $totalCotisations = array_sum(array_column($cotisationsParFamille, 'montant'));
 
         return [
-            'from'                  => $from,
-            'to'                    => $to,
+            'from' => $from,
+            'to' => $to,
             'cotisationsParFamille' => $cotisationsParFamille,
-            'totalCotisations'      => $totalCotisations,
-            'recettesByCategory'    => $recettesByCategory,
-            'totalRecettes'         => $totalRecettes,
-            'depensesByCategory'    => $depensesByCategory,
-            'totalDepenses'         => $totalDepenses,
-            'solde'                 => ($totalCotisations + $totalRecettes) - $totalDepenses,
+            'totalCotisations' => $totalCotisations,
+            'recettesByCategory' => $recettesByCategory,
+            'totalRecettes' => $totalRecettes,
+            'depensesByCategory' => $depensesByCategory,
+            'totalDepenses' => $totalDepenses,
+            'solde' => ($totalCotisations + $totalRecettes) - $totalDepenses,
         ];
+    }
+
+    /**
+     * Garantit que les catégories de recettes (dont « Dons ») existent en base.
+     */
+    private function ensureRecetteCategoriesForReport(): void
+    {
+        $defaults = [
+            ['code' => RecetteCategory::CODE_DONS, 'libelle' => 'Dons', 'ordre' => 1],
+            ['code' => 'autres_ressources', 'libelle' => 'Autres ressources', 'ordre' => 2],
+            ['code' => RecetteCategory::CODE_PENALITES, 'libelle' => 'Pénalités', 'ordre' => 3],
+            ['code' => RecetteCategory::CODE_VENTES, 'libelle' => 'Vente de tee-shirts', 'ordre' => 4],
+        ];
+
+        foreach ($defaults as $item) {
+            RecetteCategory::firstOrCreate(
+                ['code' => $item['code']],
+                ['libelle' => $item['libelle'], 'ordre' => $item['ordre'], 'is_active' => true]
+            );
+        }
     }
 
     /**
@@ -188,4 +213,3 @@ class RapportFinancierController extends Controller
         ])->values()->all();
     }
 }
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                

@@ -159,4 +159,17 @@ class Cotisation extends Model
     }
 
     /**
-     * Montant restant non réparti (reste de montant / cotisation annue
+     * Montant restant non réparti (reste de montant / cotisation annuelle).
+     */
+    public function getMontantRestant(): float
+    {
+        $annuelle = $this->getCotisationAnnuelle();
+        if ($annuelle <= 0) {
+            return (float) $this->montant;
+        }
+
+        $couvert = $this->getNombreAnneesCouvertes() * $annuelle;
+
+        return (float) $this->montant - $couvert;
+    }
+}

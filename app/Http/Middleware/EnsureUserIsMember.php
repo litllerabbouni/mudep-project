@@ -40,4 +40,6 @@ class EnsureUserIsMember
             return redirect()->route('home')->with('error', 'Votre adhésion n\'est pas encore validée. Vous pourrez accéder à l\'espace membre une fois votre dossier approuvé.');
         }
 
-        return $ne
+        return $next($request);
+    }
+}

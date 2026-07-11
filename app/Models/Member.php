@@ -170,4 +170,33 @@ class Member extends Model
     }
 
     /**
-     * URL 
+     * URL de la photo (servie via route /fichiers/storage/... sans lien symbolique).
+     */
+    public function getPhotoUrlAttribute(): ?string
+    {
+        return $this->photo ? route('storage.file', ['path' => $this->photo]) : null;
+    }
+
+    /**
+     * Année de début de cotisation saisie à la création du membre (optionnelle).
+     */
+    public function getContributionStartYear(): ?int
+    {
+        return $this->contribution_start_year !== null ? (int) $this->contribution_start_year : null;
+    }
+
+    /**
+     * Prochaine année à couvrir pour ce membre (séquentiel, sans doublon).
+     * Toute année déjà présente dans cotisation_details (quel que soit le statut) est considérée.
+     * Premier paiement → année en cours ; sinon → année qui suit la dernière déjà utilisée.
+     */
+    public function getProchaineAnneeCotisation(): int
+    {
+        $maxAnnee = CotisationDetail::where('member_id', $this->id)->max('annee');
+        if ($maxAnnee === null) {
+            return $this->getContributionStartYear() ?? (int) date('Y');
+        }
+
+        return (int) $maxAnnee + 1;
+    }
+}

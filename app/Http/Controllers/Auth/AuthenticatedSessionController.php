@@ -64,4 +64,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return r
+        return redirect('/');
+    }
+}
